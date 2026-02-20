@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %} — Create Group{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+
+  <h1 class="text-3xl font-bold text-gray-800 mb-2">Create a Group</h1>
+  <p class="text-gray-500 mb-8">
+    Add a name, an optional description, and invite members by email.
+  </p>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="mb-4 px-4 py-3 rounded-lg text-sm font-medium
+        {% if category == 'error' %}bg-red-100 text-red-700
+        {% elif category == 'warning' %}bg-yellow-100 text-yellow-700
+        {% else %}bg-green-100 text-green-700{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" class="bg-white rounded-2xl shadow p-8 space-y-6">
+
+    <!-- Group Name -->
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1">
+        Group Name <span class="text-red-500">*</span>
+      </label>
+      <input type="text" name="name" placeholder="e.g. Goa Trip 2026"
+             class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm
+                    focus:outline-none focus:ring-2 focus:ring-indigo-400"
+             required />
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1">
+        Description <span class="text-gray-400 font-normal">(optional)</span>
+      </label>
+      <input type="text" name="description"
+             placeholder="e.g. Expenses for our March trip"
+             class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm
+                    focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+    </div>
+
+    <!-- Member Emails -->
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1">
+        Invite Members by Email
+        <span class="text-gray-400 font-normal">(one per line, optional)</span>
+      </label>
+      <textarea name="member_emails" rows="4"
+                placeholder="rahul@gmail.com&#10;ankit@gmail.com&#10;sara@gmail.com"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm
+                       focus:outline-none focus:ring-2 focus:ring-indigo-400
+                       font-mono"></textarea>
+      <p class="text-xs text-gray-400 mt-1">
+        Only users already registered with FairShare can be added right now.
+      </p>
+    </div>
+
+    <button type="submit"
+            class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold
+                   hover:bg-indigo-700 transition-colors text-sm">
+      Create Group →
+    </button>
+
+  </form>
+</div>
+{% endblock %}

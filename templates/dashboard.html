@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %} — Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="mb-4 px-4 py-3 rounded-lg text-sm font-medium
+        {% if category == 'error' %}bg-red-100 text-red-700
+        {% elif category == 'warning' %}bg-yellow-100 text-yellow-700
+        {% else %}bg-green-100 text-green-700{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Greeting -->
+  <div class="flex items-center gap-3 mb-8">
+    {% if user.avatar %}
+      <img src="{{ user.avatar }}" class="w-12 h-12 rounded-full border-2 border-indigo-200 shadow" />
+    {% endif %}
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">
+        Hey, {{ user.name.split(' ')[0] }} 👋
+      </h1>
+      <p class="text-gray-400 text-sm">Here's your expense summary</p>
+      <a href="{{ url_for('activity') }}"
+      class="inline-flex items-center gap-1 text-xs text-indigo-500
+             hover:text-indigo-700 font-medium mt-1">
+     📋 View Activity Feed →
+      </a> 
+
+    </div>
+  </div>
+
+  <!-- ── NET BALANCE CARD ─────────────────────────────────────────────── -->
+  <!--
+    net_balance > 0 → you are owed money overall → green card
+    net_balance < 0 → you owe money overall      → red card
+    net_balance = 0 → all settled up             → gray card
+  -->
+  <div class="rounded-2xl p-6 mb-6 shadow-md
+    {% if net_balance > 0 %}bg-green-500
+    {% elif net_balance < 0 %}bg-red-500
+    {% else %}bg-gray-400{% endif %}
+    text-white">
+
+    <p class="text-sm font-medium opacity-80 mb-1">Overall Balance</p>
+
+    {% if net_balance > 0 %}
+      <p class="text-4xl font-extrabold">+₹{{ "%.2f"|format(net_balance) }}</p>
+      <p class="text-sm opacity-80 mt-1">You are owed this amount in total</p>
+    {% elif net_balance < 0 %}
+      <p class="text-4xl font-extrabold">-₹{{ "%.2f"|format(net_balance|abs) }}</p>
+      <p class="text-sm opacity-80 mt-1">You owe this amount in total</p>
+    {% else %}
+      <p class="text-4xl font-extrabold">₹0.00</p>
+      <p class="text-sm opacity-80 mt-1">You're all settled up! 🎉</p>
+    {% endif %}
+
+  </div>
+
+  <!-- ── PEOPLE WHO OWE YOU ───────────────────────────────────────────── -->
+  {% if owed_to_me %}
+  <div class="bg-white rounded-2xl shadow p-5 mb-5">
+    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+      💚 People who owe you
+    </h2>
+    <ul class="space-y-3">
+      {% for person, amount in owed_to_me.items() %}
+        <li class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            {% if person.avatar %}
+              <img src="{{ person.avatar }}" class="w-9 h-9 rounded-full" />
+            {% else %}
+              <!-- Fallback avatar: first letter of name -->
+              <div class="w-9 h-9 rounded-full bg-indigo-100 flex items-center
+                          justify-center text-indigo-600 font-bold text-sm">
+                {{ person.name[0].upper() }}
+              </div>
+            {% endif %}
+            <div>
+              <p class="text-sm font-semibold text-gray-800">{{ person.name }}</p>
+              <p class="text-xs text-gray-400">{{ person.email }}</p>
+            </div>
+          </div>
+          <span class="text-green-600 font-bold text-sm">
+            +₹{{ "%.2f"|format(amount) }}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- ── PEOPLE YOU OWE ──────────────────────────────────────────────── -->
+  {% if i_owe %}
+  <div class="bg-white rounded-2xl shadow p-5 mb-5">
+    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+      🔴 People you owe
+    </h2>
+    <ul class="space-y-3">
+      {% for person, amount in i_owe.items() %}
+        <li class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            {% if person.avatar %}
+              <img src="{{ person.avatar }}" class="w-9 h-9 rounded-full" />
+            {% else %}
+              <div class="w-9 h-9 rounded-full bg-red-100 flex items-center
+                          justify-center text-red-500 font-bold text-sm">
+                {{ person.name[0].upper() }}
+              </div>
+            {% endif %}
+            <div>
+              <p class="text-sm font-semibold text-gray-800">{{ person.name }}</p>
+              <p class="text-xs text-gray-400">{{ person.email }}</p>
+            </div>
+          </div>
+          <span class="text-red-500 font-bold text-sm">
+            -₹{{ "%.2f"|format(amount) }}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- All settled / no activity yet -->
+  {% if not owed_to_me and not i_owe %}
+  <div class="bg-white rounded-2xl shadow p-8 text-center mb-5">
+    <p class="text-4xl mb-3">🎉</p>
+    <p class="text-gray-600 font-semibold">You're all settled up!</p>
+    <p class="text-gray-400 text-sm mt-1">
+      No outstanding balances across any of your groups.
+    </p>
+  </div>
+  {% endif %}
+
+  <!-- ── YOUR GROUPS ─────────────────────────────────────────────────── -->
+  <div class="bg-white rounded-2xl shadow p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+        Your Groups ({{ groups | length }})
+      </h2>
+      <a href="{{ url_for('create_group') }}"
+         class="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg
+                hover:bg-indigo-700 transition-colors font-medium">
+        + New Group
+      </a>
+    </div>
+
+    {% if not groups %}
+      <div class="text-center py-6 text-gray-400 text-sm">
+        You haven't joined any groups yet.
+        <a href="{{ url_for('create_group') }}"
+           class="text-indigo-500 font-medium hover:underline">
+          Create your first group →
+        </a>
+      </div>
+    {% endif %}
+
+    <ul class="space-y-2">
+      {% for group in groups %}
+        <li>
+          <a href="{{ url_for('view_group', group_id=group.id) }}"
+             class="flex items-center justify-between p-3 rounded-xl
+                    hover:bg-gray-50 transition-colors group">
+            <div>
+              <p class="font-semibold text-gray-800 group-hover:text-indigo-600
+                        transition-colors text-sm">
+                {{ group.name }}
+              </p>
+              <p class="text-xs text-gray-400">
+                {{ group.members | length }} member{{ 's' if group.members | length != 1 }}
+                · {{ group.expenses | length }} expense{{ 's' if group.expenses | length != 1 }}
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              {% if group_summaries[group.id] > 0 %}
+                <!-- Red badge: number of unsettled expenses for this user -->
+                <span class="bg-red-100 text-red-600 text-xs font-semibold
+                             px-2 py-0.5 rounded-full">
+                  {{ group_summaries[group.id] }} unsettled
+                </span>
+              {% else %}
+                <span class="bg-green-100 text-green-600 text-xs font-semibold
+                             px-2 py-0.5 rounded-full">
+                  ✓ settled
+                </span>
+              {% endif %}
+              <!-- Arrow icon -->
+              <svg class="w-4 h-4 text-gray-300 group-hover:text-indigo-400
+                          transition-colors"
+                   fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+</div>
+{% endblock %}

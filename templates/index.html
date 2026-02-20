@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %} — Home{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto text-center mt-20">
+
+  <!-- Guest / Logged-Out State only -->
+  <!-- Logged-in users are auto-redirected to /dashboard from the route -->
+  <!-- so this template will never be seen by an authenticated user -->
+
+  <h1 class="text-5xl font-extrabold text-indigo-600 mb-4">FairShare</h1>
+  <p class="text-gray-500 text-lg mb-2">Split expenses fairly with friends.</p>
+  <p class="text-gray-400 text-sm mb-10">
+    No more awkward IOUs. No mental math. Just fairness.
+  </p>
+
+  <!-- Google Sign-In Button -->
+  <a href="{{ url_for('login') }}"
+     class="inline-flex items-center gap-3 bg-white border border-gray-300
+            text-gray-700 px-6 py-3 rounded-xl shadow hover:shadow-md
+            transition-all font-semibold text-lg mx-auto">
+
+    <!-- Google "G" logo SVG — no external image dependency -->
+    <svg width="22" height="22" viewBox="0 0 48 48">
+      <path fill="#EA4335"
+            d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.3
+               0 24 0 14.8 0 6.9 5.4 3 13.3l7.8 6C12.6 13 17.9 9.5 24 9.5z"/>
+      <path fill="#4285F4"
+            d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6
+               3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17z"/>
+      <path fill="#FBBC05"
+            d="M10.8 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7L2.5
+               13.3A23.9 23.9 0 0 0 0 24c0 3.8.9 7.4 2.5 10.6l8.3-5.9z"/>
+      <path fill="#34A853"
+            d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8
+               2.2-8.4 2.2-6.1 0-11.3-4.1-13.2-9.6l-8.3 5.9C6.9 42.6
+               14.8 48 24 48z"/>
+    </svg>
+
+    Sign in with Google
+  </a>
+
+  <!-- Feature Highlight Cards -->
+  <div class="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+      <div class="text-2xl mb-2">👥</div>
+      <h3 class="font-semibold text-gray-700 text-sm">Group Expenses</h3>
+      <p class="text-gray-400 text-xs mt-1">
+        Create groups for trips, flatmates, or any shared spending.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+      <div class="text-2xl mb-2">⚡</div>
+      <h3 class="font-semibold text-gray-700 text-sm">Instant Splits</h3>
+      <p class="text-gray-400 text-xs mt-1">
+        Equal or custom splits calculated automatically to the last paisa.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+      <div class="text-2xl mb-2">📊</div>
+      <h3 class="font-semibold text-gray-700 text-sm">Clear Balances</h3>
+      <p class="text-gray-400 text-xs mt-1">
+        Always know exactly who owes you and who you owe.
+      </p>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

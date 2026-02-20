@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FairShare{% block title %}{% endblock %}</title>
+    <!-- Tailwind CSS via CDN — no build step needed for development -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-sm px-6 py-4 flex justify-between items-center">
+        <a href="/" class="text-xl font-bold text-indigo-600">💸 FairShare</a>
+        <div>
+            {% if user %}
+                <!-- Show user avatar + name if logged in -->
+                <div class="flex items-center gap-3">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar }}" alt="avatar"
+                             class="w-8 h-8 rounded-full border-2 border-indigo-300" />
+                    {% endif %}
+                    <span class="text-gray-700 text-sm">{{ user.name }}</span>
+                    <a href="/logout"
+                       class="text-sm text-red-500 hover:text-red-700 font-medium">
+                        Logout
+                    </a>
+                </div>
+            {% else %}
+                <a href="/login"
+                   class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm
+                          hover:bg-indigo-700 transition-colors">
+                    Login with Google
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <main class="container mx-auto px-4 py-10">
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

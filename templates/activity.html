@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %} — Activity{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <a href="{{ url_for('dashboard') }}"
+         class="text-sm text-indigo-500 hover:text-indigo-700">
+        ← Back to Dashboard
+      </a>
+      <h1 class="text-3xl font-bold text-gray-800 mt-1">Activity Feed</h1>
+      <p class="text-gray-400 text-sm mt-1">
+        Recent events across all your groups
+      </p>
+    </div>
+  </div>
+
+  {% if not events %}
+    <div class="bg-white rounded-2xl shadow p-10 text-center">
+      <p class="text-4xl mb-3">📭</p>
+      <p class="font-semibold text-gray-700">No activity yet</p>
+      <p class="text-gray-400 text-sm mt-1">
+        Add an expense to a group to see events here.
+      </p>
+    </div>
+
+  {% else %}
+    <div class="bg-white rounded-2xl shadow divide-y divide-gray-100">
+      {% for event in events %}
+
+        <div class="px-5 py-4 flex items-start gap-4">
+
+          <!-- Icon: different per event type -->
+          <div class="w-9 h-9 rounded-full flex items-center justify-center
+                      flex-shrink-0 mt-0.5
+                      {% if event.type == 'expense' %}bg-indigo-100{% else %}bg-green-100{% endif %}">
+            {% if event.type == 'expense' %}
+              <span class="text-base">💸</span>
+            {% else %}
+              <span class="text-base">✅</span>
+            {% endif %}
+          </div>
+
+          <!-- Event description -->
+          <div class="flex-1 min-w-0">
+
+            {% if event.type == 'expense' %}
+              <p class="text-sm text-gray-800">
+                <span class="font-semibold">
+                  {% if event.expense.payer.id == user.id %}You{% else %}{{ event.expense.payer.name }}{% endif %}
+                </span>
+                paid
+                <span class="font-semibold text-indigo-600">
+                  ₹{{ "%.2f"|format(event.expense.amount) }}
+                </span>
+                for
+                <span class="font-medium">"{{ event.expense.description }}"</span>
+              </p>
+              <p class="text-xs text-gray-400 mt-0.5">
+                in
+                <a href="{{ url_for('view_group', group_id=event.group.id) }}"
+                   class="text-indigo-400 hover:underline">
+                  {{ event.group.name }}
+                </a>
+                ·
+                <!-- Split type badge -->
+                <span class="inline-block px-1.5 py-0.5 rounded text-xs
+                             {% if event.expense.split_type.value == 'equal' %}
+                               bg-gray-100 text-gray-500
+                             {% elif event.expense.split_type.value == 'unequal' %}
+                               bg-purple-100 text-purple-600
+                             {% else %}
+                               bg-blue-100 text-blue-600
+                             {% endif %}">
+                  {{ event.expense.split_type.value }} split
+                </span>
+              </p>
+
+            {% elif event.type == 'settlement' %}
+              <p class="text-sm text-gray-800">
+                <span class="font-semibold text-green-600">You</span>
+                settled
+                <span class="font-semibold text-indigo-600">
+                  ₹{{ "%.2f"|format(event.split.amount_owed) }}
+                </span>
+                for
+                <span class="font-medium">"{{ event.expense.description }}"</span>
+              </p>
+              <p class="text-xs text-gray-400 mt-0.5">
+                in
+                <a href="{{ url_for('view_group', group_id=event.group.id) }}"
+                   class="text-indigo-400 hover:underline">
+                  {{ event.group.name }}
+                </a>
+              </p>
+            {% endif %}
+
+          </div>
+
+          <!-- Timestamp -->
+          <div class="text-right flex-shrink-0">
+            <p class="text-xs text-gray-400 whitespace-nowrap">
+              {{ event.timestamp.strftime('%d %b') }}
+            </p>
+            <p class="text-xs text-gray-300">
+              {{ event.timestamp.strftime('%I:%M %p') }}
+            </p>
+          </div>
+
+        </div>
+
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
